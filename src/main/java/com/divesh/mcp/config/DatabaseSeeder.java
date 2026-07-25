@@ -4,6 +4,8 @@ import com.divesh.mcp.enums.Category;
 import com.divesh.mcp.enums.SellerTier;
 import com.divesh.mcp.model.CommissionRule;
 import com.divesh.mcp.repository.CommissionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +14,8 @@ import java.util.List;
 
 @Component
 public class DatabaseSeeder implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DatabaseSeeder.class);
 
     private final CommissionRepository commissionRepository;
 
@@ -45,9 +49,7 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         commissionRepository.saveAll(rules);
 
-        System.out.println("======================================");
-        System.out.println("Commission rules seeded successfully.");
-        System.out.println("Total Rules : " + commissionRepository.count());
-        System.out.println("======================================");
+        log.info("Commission rules seeded successfully. Total rules: {}",
+                commissionRepository.count());
     }
 }

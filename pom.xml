@@ -79,6 +79,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Web MVC test slice (@WebMvcTest); relocated to its own module in Spring Boot 4 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- In-memory database for @DataJpaTest repository slice tests -->
         <dependency>
             <groupId>com.h2database</groupId>

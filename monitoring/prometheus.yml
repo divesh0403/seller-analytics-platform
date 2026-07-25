@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Scrapes the app's Actuator/Micrometer endpoint (available after Part 4).
+  - job_name: seller-mcp
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["app:8080"]

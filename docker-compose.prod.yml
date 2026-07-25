@@ -1,0 +1,55 @@
+# Production overrides. Use with:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Secrets are supplied via the environment / an .env file, never committed.
+services:
+  mysql:
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports: []          # not published; only reachable inside the network
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  redis:
+    restart: unless-stopped
+    ports: []
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  kafka:
+    restart: unless-stopped
+    ports: []
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  # kafka-ui is a dev convenience; disabled in production.
+  kafka-ui:
+    profiles: ["dev-only"]
+
+  prometheus:
+    restart: unless-stopped
+
+  grafana:
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+
+  app:
+    restart: unless-stopped
+    build: !reset null       # use the pre-built/pushed image, don't build in prod
+    image: ${APP_IMAGE:-seller-mcp:latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JAVA_OPTS: "-XX:MaxRAMPercentage=75.0"
+    deploy:
+      resources:
+        limits:
+          memory: 1g

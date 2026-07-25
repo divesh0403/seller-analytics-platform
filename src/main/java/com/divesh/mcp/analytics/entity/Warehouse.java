@@ -1,0 +1,43 @@
+package com.divesh.mcp.analytics.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "warehouses", indexes = {
+        @Index(name = "ux_warehouses_code", columnList = "code", unique = true),
+        @Index(name = "ix_warehouses_city", columnList = "city")
+})
+@Getter
+@Setter
+@NoArgsConstructor
+public class Warehouse extends VersionedEntity {
+
+    @NotBlank
+    @Column(name = "code", nullable = false, unique = true, length = 30)
+    private String code;
+
+    @NotBlank
+    @Column(name = "name", nullable = false, length = 150)
+    private String name;
+
+    @Column(name = "city", length = 100)
+    private String city;
+
+    @Column(name = "country", length = 100)
+    private String country;
+
+    @Min(0)
+    @Column(name = "capacity", nullable = false)
+    private int capacity;
+
+    @OneToMany(mappedBy = "warehouse", fetch = FetchType.LAZY)
+    private List<Inventory> inventories = new ArrayList<>();
+}

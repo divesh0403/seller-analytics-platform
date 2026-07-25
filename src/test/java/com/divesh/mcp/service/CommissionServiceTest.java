@@ -4,6 +4,7 @@ import com.divesh.mcp.dto.CommissionResponse;
 import com.divesh.mcp.enums.Category;
 import com.divesh.mcp.enums.SellerTier;
 import com.divesh.mcp.exception.CommissionRuleNotFoundException;
+import com.divesh.mcp.exception.InvalidCommissionInputException;
 import com.divesh.mcp.model.CommissionRule;
 import com.divesh.mcp.repository.CommissionRepository;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -58,5 +60,14 @@ class CommissionServiceTest {
 
         assertThrows(CommissionRuleNotFoundException.class, () ->
                 commissionService.calculateCommission(500.0, Category.GROCERY, SellerTier.ELITE));
+    }
+
+    @Test
+    void throwsInvalidInputForNonPositiveOrderValueWithoutHittingRepository() {
+        // Guards the MCP path, which bypasses the controller's @Valid checks.
+        assertThrows(InvalidCommissionInputException.class, () ->
+                commissionService.calculateCommission(0.0, Category.ELECTRONICS, SellerTier.PREMIUM));
+
+        verifyNoInteractions(commissionRepository);
     }
 }

@@ -4,6 +4,7 @@ import com.divesh.mcp.dto.CommissionResponse;
 import com.divesh.mcp.enums.Category;
 import com.divesh.mcp.enums.SellerTier;
 import com.divesh.mcp.exception.CommissionRuleNotFoundException;
+import com.divesh.mcp.exception.InvalidCommissionInputException;
 import com.divesh.mcp.model.CommissionRule;
 import com.divesh.mcp.repository.CommissionRepository;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,11 @@ public class CommissionService {
     public CommissionResponse calculateCommission(double orderValue,
                                                   Category category,
                                                   SellerTier sellerTier) {
+
+        if (orderValue <= 0) {
+            throw new InvalidCommissionInputException(
+                    "Order value must be greater than zero, but was " + orderValue);
+        }
 
         CommissionRule rule = commissionRepository
                 .findActiveRule(category, sellerTier, LocalDate.now())

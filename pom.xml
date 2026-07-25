@@ -137,6 +137,22 @@
             <version>2.8.13</version>
         </dependency>
 
+        <!-- Kafka: domain-event publish/consume (Boot-4 compatibility probed at runtime).
+             Boot 4 splits Kafka auto-configuration into its own module. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Resilience4j: circuit breaker / retry (Boot-4 compatibility probed at runtime) -->
         <dependency>
             <groupId>io.github.resilience4j</groupId>

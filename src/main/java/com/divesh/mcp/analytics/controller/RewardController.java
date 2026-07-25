@@ -8,6 +8,8 @@ import com.divesh.mcp.analytics.mapper.SellerRewardMapper;
 import com.divesh.mcp.analytics.repository.SellerRepository;
 import com.divesh.mcp.analytics.service.RewardService;
 import com.divesh.mcp.common.metrics.BusinessMetrics;
+import com.divesh.mcp.events.DomainEventPublisher;
+import com.divesh.mcp.events.RewardCalculatedEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,15 +34,18 @@ public class RewardController {
     private final SellerRewardMapper sellerRewardMapper;
     private final SellerRepository sellerRepository;
     private final BusinessMetrics businessMetrics;
+    private final DomainEventPublisher eventPublisher;
 
     public RewardController(RewardService rewardService,
                             SellerRewardMapper sellerRewardMapper,
                             SellerRepository sellerRepository,
-                            BusinessMetrics businessMetrics) {
+                            BusinessMetrics businessMetrics,
+                            DomainEventPublisher eventPublisher) {
         this.rewardService = rewardService;
         this.sellerRewardMapper = sellerRewardMapper;
         this.sellerRepository = sellerRepository;
         this.businessMetrics = businessMetrics;
+        this.eventPublisher = eventPublisher;
     }
 
     @GetMapping("/{id}")
@@ -73,6 +78,10 @@ public class RewardController {
     public ResponseEntity<SellerRewardDto> create(@Valid @RequestBody RewardRequest request) {
         SellerReward saved = rewardService.save(apply(new SellerReward(), request));
         businessMetrics.rewardProcessed();
+        eventPublisher.rewardCalculated(new RewardCalculatedEvent(
+                saved.getId().toString(),
+                saved.getSeller() != null ? saved.getSeller().getId().toString() : null,
+                saved.getAmount(), java.time.Instant.now()));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(sellerRewardMapper.toDto(saved));

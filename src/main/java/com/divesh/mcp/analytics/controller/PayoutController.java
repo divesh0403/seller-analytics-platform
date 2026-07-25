@@ -8,6 +8,8 @@ import com.divesh.mcp.analytics.mapper.PayoutMapper;
 import com.divesh.mcp.analytics.repository.SellerRepository;
 import com.divesh.mcp.analytics.service.PayoutService;
 import com.divesh.mcp.common.metrics.BusinessMetrics;
+import com.divesh.mcp.events.DomainEventPublisher;
+import com.divesh.mcp.events.PayoutGeneratedEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,15 +34,18 @@ public class PayoutController {
     private final PayoutMapper payoutMapper;
     private final SellerRepository sellerRepository;
     private final BusinessMetrics businessMetrics;
+    private final DomainEventPublisher eventPublisher;
 
     public PayoutController(PayoutService payoutService,
                             PayoutMapper payoutMapper,
                             SellerRepository sellerRepository,
-                            BusinessMetrics businessMetrics) {
+                            BusinessMetrics businessMetrics,
+                            DomainEventPublisher eventPublisher) {
         this.payoutService = payoutService;
         this.payoutMapper = payoutMapper;
         this.sellerRepository = sellerRepository;
         this.businessMetrics = businessMetrics;
+        this.eventPublisher = eventPublisher;
     }
 
     @GetMapping("/{id}")
@@ -69,6 +74,10 @@ public class PayoutController {
     public ResponseEntity<PayoutDto> create(@Valid @RequestBody PayoutRequest request) {
         Payout saved = payoutService.save(apply(new Payout(), request));
         businessMetrics.payoutGenerated();
+        eventPublisher.payoutGenerated(new PayoutGeneratedEvent(
+                saved.getId().toString(),
+                saved.getSeller() != null ? saved.getSeller().getId().toString() : null,
+                saved.getAmount(), java.time.Instant.now()));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(payoutMapper.toDto(saved));

@@ -9,6 +9,8 @@ import com.divesh.mcp.analytics.repository.CustomerRepository;
 import com.divesh.mcp.analytics.repository.SellerRepository;
 import com.divesh.mcp.analytics.service.OrderService;
 import com.divesh.mcp.common.metrics.BusinessMetrics;
+import com.divesh.mcp.events.DomainEventPublisher;
+import com.divesh.mcp.events.OrderCreatedEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -34,17 +36,20 @@ public class OrderController {
     private final CustomerRepository customerRepository;
     private final SellerRepository sellerRepository;
     private final BusinessMetrics businessMetrics;
+    private final DomainEventPublisher eventPublisher;
 
     public OrderController(OrderService orderService,
                            OrderMapper orderMapper,
                            CustomerRepository customerRepository,
                            SellerRepository sellerRepository,
-                           BusinessMetrics businessMetrics) {
+                           BusinessMetrics businessMetrics,
+                           DomainEventPublisher eventPublisher) {
         this.orderService = orderService;
         this.orderMapper = orderMapper;
         this.customerRepository = customerRepository;
         this.sellerRepository = sellerRepository;
         this.businessMetrics = businessMetrics;
+        this.eventPublisher = eventPublisher;
     }
 
     @GetMapping("/{id}")
@@ -77,6 +82,10 @@ public class OrderController {
     public ResponseEntity<OrderDto> create(@Valid @RequestBody OrderRequest request) {
         Order saved = orderService.save(apply(new Order(), request));
         businessMetrics.ordersCreated();
+        eventPublisher.orderCreated(new OrderCreatedEvent(
+                saved.getId().toString(), saved.getOrderNumber(),
+                saved.getSeller() != null ? saved.getSeller().getId().toString() : null,
+                saved.getTotalAmount(), java.time.Instant.now()));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(orderMapper.toDto(saved));

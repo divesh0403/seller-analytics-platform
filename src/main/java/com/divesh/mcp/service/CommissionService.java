@@ -1,0 +1,58 @@
+package com.divesh.mcp.service;
+
+import com.divesh.mcp.dto.CommissionResponse;
+import com.divesh.mcp.enums.Category;
+import com.divesh.mcp.enums.SellerTier;
+import com.divesh.mcp.model.CommissionRule;
+import com.divesh.mcp.repository.CommissionRepository;
+import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.LocalDate;
+
+@Service
+public class CommissionService {
+    private static final Logger log =
+            LoggerFactory.getLogger(CommissionService.class);
+
+    private final CommissionRepository commissionRepository;
+
+    public CommissionService(CommissionRepository commissionRepository) {
+        this.commissionRepository = commissionRepository;
+    }
+
+    public CommissionResponse calculateCommission(double orderValue,
+                                                  Category category,
+                                                  SellerTier sellerTier) {
+
+        CommissionRule rule = commissionRepository
+                .findActiveRule(category, sellerTier, LocalDate.now())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Commission rule not found"));
+
+        double rate = rule.getCommissionRate();
+
+        double commission = orderValue * rate / 100;
+        double gst = commission * 0.18;
+        double totalFee = commission + gst;
+        log.info("Calculating commission for orderValue={}, category={}, sellerTier={}",
+                orderValue,
+                category,
+                sellerTier);
+        log.info("Commission rule selected: rate={}%",
+                rule.getCommissionRate());
+        log.info("Commission calculated successfully. Total Fee={}", totalFee);
+
+        return new CommissionResponse(
+                orderValue,
+                category,
+                sellerTier,
+                rate,
+                commission,
+                gst,
+                totalFee
+        );
+
+    }
+}

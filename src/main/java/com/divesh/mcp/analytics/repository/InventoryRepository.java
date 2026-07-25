@@ -9,9 +9,7 @@ import java.util.UUID;
 
 public interface InventoryRepository extends JpaRepository<Inventory, UUID> {
 
-    Optional<Inventory> findByProductIdAndWarehouseId(UUID productId, UUID warehouseId);
+    Optional<Inventory> findByProductId(UUID productId);
 
     List<Inventory> findByWarehouseId(UUID warehouseId);
-
-    List<Inventory> findByProductId(UUID productId);
 }

@@ -1,4 +1,5 @@
 package com.divesh.mcp.analytics.entity;
+import com.divesh.mcp.common.BaseEntity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -17,7 +18,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Category extends VersionedEntity {
+public class Category extends BaseEntity {
 
     @NotBlank
     @Column(name = "name", nullable = false, unique = true, length = 120)

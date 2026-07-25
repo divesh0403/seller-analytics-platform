@@ -1,4 +1,5 @@
 package com.divesh.mcp.analytics.entity;
+import com.divesh.mcp.common.BaseEntity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
@@ -18,7 +19,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Warehouse extends VersionedEntity {
+public class Warehouse extends BaseEntity {
 
     @NotBlank
     @Column(name = "code", nullable = false, unique = true, length = 30)
@@ -40,4 +41,7 @@ public class Warehouse extends VersionedEntity {
 
     @OneToMany(mappedBy = "warehouse", fetch = FetchType.LAZY)
     private List<Inventory> inventories = new ArrayList<>();
+
+    @OneToMany(mappedBy = "warehouse", fetch = FetchType.LAZY)
+    private List<Shipment> shipments = new ArrayList<>();
 }

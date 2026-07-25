@@ -1,4 +1,5 @@
 package com.divesh.mcp.analytics.entity;
+import com.divesh.mcp.common.BaseEntity;
 
 import com.divesh.mcp.analytics.enums.TierLevel;
 import jakarta.persistence.*;
@@ -21,7 +22,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class SellerTier extends VersionedEntity {
+public class SellerTier extends BaseEntity {
 
     @NotNull
     @Enumerated(EnumType.STRING)

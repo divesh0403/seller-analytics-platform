@@ -1,5 +1,6 @@
 package com.divesh.mcp.analytics.entity;
 
+import com.divesh.mcp.common.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -11,21 +12,21 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Periodic performance snapshot for a seller (sales, orders, ratings, returns).
+ * One-to-one performance record for a seller (sales, orders, ratings, returns).
  */
 @Entity
 @Table(name = "seller_performance", indexes = {
-        @Index(name = "ix_seller_performance_seller", columnList = "seller_id"),
+        @Index(name = "ux_seller_performance_seller", columnList = "seller_id", unique = true),
         @Index(name = "ix_seller_performance_period", columnList = "period_start")
 })
 @Getter
 @Setter
 @NoArgsConstructor
-public class SellerPerformance extends VersionedEntity {
+public class SellerPerformance extends BaseEntity {
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "seller_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "seller_id", nullable = false, unique = true)
     private Seller seller;
 
     @Column(name = "period_start")

@@ -1,4 +1,5 @@
 package com.divesh.mcp.analytics.entity;
+import com.divesh.mcp.common.BaseEntity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
@@ -17,7 +18,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class OrderItem extends VersionedEntity {
+public class OrderItem extends BaseEntity {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -12,7 +12,11 @@ public interface ShipmentRepository extends JpaRepository<Shipment, UUID> {
 
     Optional<Shipment> findByTrackingNumber(String trackingNumber);
 
+    Optional<Shipment> findByShipmentNumber(String shipmentNumber);
+
     Optional<Shipment> findByOrderId(UUID orderId);
+
+    List<Shipment> findByCourierId(UUID courierId);
 
     List<Shipment> findByStatus(ShipmentStatus status);
 }

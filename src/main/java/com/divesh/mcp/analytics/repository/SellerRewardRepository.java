@@ -12,4 +12,6 @@ public interface SellerRewardRepository extends JpaRepository<SellerReward, UUID
     List<SellerReward> findBySellerId(UUID sellerId);
 
     List<SellerReward> findByType(RewardType type);
+
+    List<SellerReward> findByCampaign(String campaign);
 }

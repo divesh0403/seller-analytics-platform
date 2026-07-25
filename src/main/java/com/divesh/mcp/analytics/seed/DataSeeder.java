@@ -45,6 +45,8 @@ public class DataSeeder implements ApplicationRunner {
     private static final int CATEGORIES = 100;      // 10 roots + 90 children
     private static final int ROOT_CATEGORIES = 10;
     private static final int WAREHOUSES = 10;
+    private static final int COURIERS = 8;
+    private static final int BRANDS = 50;
     private static final int CUSTOMERS = 20_000;
     private static final int PRODUCTS = 5_000;
     private static final int ORDERS = 50_000;
@@ -53,6 +55,9 @@ public class DataSeeder implements ApplicationRunner {
     private static final int REWARDS = 2_000;
     private static final int PAYOUTS = 1_500;
     private static final int RETURNS = 500;
+    private static final int INVOICES = 5_000;
+    private static final int SETTLEMENTS = 1_500;
+    private static final int NOTIFICATIONS = 5_000;
     private static final int AUDIT_LOGS = 200;
     private static final int CHUNK = 2_000;
 
@@ -66,6 +71,8 @@ public class DataSeeder implements ApplicationRunner {
     // Collected identifiers used to wire foreign keys without loading parents.
     private final List<UUID> tierIds = new ArrayList<>();
     private final List<UUID> warehouseIds = new ArrayList<>();
+    private final List<UUID> courierIds = new ArrayList<>();
+    private final List<UUID> brandIds = new ArrayList<>();
     private final List<UUID> rootCategoryIds = new ArrayList<>();
     private final List<UUID> categoryIds = new ArrayList<>();
     private final List<UUID> sellerIds = new ArrayList<>();
@@ -73,6 +80,8 @@ public class DataSeeder implements ApplicationRunner {
     private final List<UUID> productIds = new ArrayList<>();
     private final Map<UUID, BigDecimal> productPrices = new HashMap<>();
     private final List<UUID> orderIds = new ArrayList<>();
+    private final List<UUID> payoutIds = new ArrayList<>();
+    private final List<UUID> returnRequestIds = new ArrayList<>();
     private final List<UUID> sampleOrderItemIds = new ArrayList<>();
 
     public DataSeeder(EntityManager em,
@@ -94,6 +103,8 @@ public class DataSeeder implements ApplicationRunner {
 
         seedTiers();
         seedWarehouses();
+        seedCouriers();
+        seedBrands();
         seedCategoryRoots();
         seedCategoryChildren();
         seedSellers();
@@ -109,6 +120,10 @@ public class DataSeeder implements ApplicationRunner {
         seedRewards();
         seedPayouts();
         seedReturns();
+        seedInvoices();
+        seedSettlements();
+        seedRefunds();
+        seedNotifications();
         seedAuditLogs();
 
         log.info("Seeding complete in {} ms.", System.currentTimeMillis() - start);
@@ -182,6 +197,31 @@ public class DataSeeder implements ApplicationRunner {
         });
     }
 
+    private void seedCouriers() {
+        seedInChunks("courier partners", COURIERS, i -> {
+            CourierPartner c = new CourierPartner();
+            c.setCode(String.format("CUR-%03d", i + 1));
+            c.setName(faker.company().name());
+            c.setContactPhone("9" + String.format("%09d", i));
+            c.setContactEmail("courier" + i + "@example.com");
+            c.setActive(true);
+            em.persist(c);
+            courierIds.add(c.getId());
+        });
+    }
+
+    private void seedBrands() {
+        seedInChunks("brands", BRANDS, i -> {
+            Brand b = new Brand();
+            b.setCode(String.format("BRD-%04d", i + 1));
+            b.setName(faker.company().name());
+            b.setDescription(faker.lorem().sentence());
+            b.setCountry(faker.address().country());
+            em.persist(b);
+            brandIds.add(b.getId());
+        });
+    }
+
     private void seedCategoryRoots() {
         seedInChunks("root categories", ROOT_CATEGORIES, i -> {
             Category c = new Category();
@@ -206,13 +246,28 @@ public class DataSeeder implements ApplicationRunner {
 
     private void seedSellers() {
         SellerStatus[] statuses = SellerStatus.values();
+        BusinessType[] businessTypes = BusinessType.values();
         seedInChunks("sellers", SELLERS, i -> {
             Seller s = new Seller();
-            s.setName(faker.company().name());
+            s.setSellerCode(String.format("SLR-%06d", i + 1));
+            s.setSellerName(faker.company().name());
+            s.setLegalName(faker.company().name() + " Pvt Ltd");
             s.setEmail("seller" + i + "@example.com");
-            s.setPhone(faker.phoneNumber().subscriberNumber(10));
-            s.setTier(ref(SellerTier.class, randomOf(tierIds)));
+            s.setMobile("9" + String.format("%09d", i));
+            String pan = String.format("ABCDE%04dF", i % 10000);
+            s.setPanNumber(pan);
+            s.setGstNumber("27" + pan + "1Z5");
+            s.setBusinessType(businessTypes[rnd.nextInt(businessTypes.length)]);
+            s.setOnboardingDate(LocalDate.now().minusDays(rnd.nextInt(2000)));
             s.setStatus(randomEnum(statuses));
+            s.setTier(ref(SellerTier.class, randomOf(tierIds)));
+            s.setRating(BigDecimal.valueOf(1 + rnd.nextDouble() * 4).setScale(2, RoundingMode.HALF_UP));
+            s.setCity(faker.address().city());
+            s.setState(faker.address().state());
+            s.setCountry(faker.address().country());
+            s.setWarehousePreference(faker.options().option("NORTH", "SOUTH", "EAST", "WEST", "CENTRAL"));
+            s.setKycVerified(rnd.nextBoolean());
+            s.setBankVerified(rnd.nextBoolean());
             em.persist(s);
             sellerIds.add(s.getId());
         });
@@ -251,12 +306,19 @@ public class DataSeeder implements ApplicationRunner {
 
     private void seedCustomers() {
         CustomerStatus[] statuses = CustomerStatus.values();
+        MembershipTier[] memberships = MembershipTier.values();
         seedInChunks("customers", CUSTOMERS, i -> {
             Customer c = new Customer();
             c.setName(faker.name().fullName());
             c.setEmail("customer" + i + "@example.com");
             c.setPhone(faker.phoneNumber().subscriberNumber(10));
             c.setStatus(randomEnum(statuses));
+            c.setMembership(memberships[rnd.nextInt(memberships.length)]);
+            c.setPreferredLanguage(faker.options().option("EN", "HI", "TA", "TE", "BN"));
+            c.setWalletBalance(money(0, 10_000));
+            c.setCity(faker.address().city());
+            c.setState(faker.address().state());
+            c.setCountry(faker.address().country());
             em.persist(c);
             customerIds.add(c.getId());
         });
@@ -264,19 +326,35 @@ public class DataSeeder implements ApplicationRunner {
 
     private void seedProducts() {
         ProductStatus[] statuses = ProductStatus.values();
+        BigDecimal[] gstRates = {BigDecimal.valueOf(5), BigDecimal.valueOf(12),
+                BigDecimal.valueOf(18), BigDecimal.valueOf(28)};
         seedInChunks("products", PRODUCTS, i -> {
             Product p = new Product();
             p.setName(faker.commerce().productName());
             p.setSku(String.format("SKU-%07d", i + 1));
+            p.setUpc(faker.number().digits(12));
+            p.setEan(faker.number().digits(13));
             p.setDescription(faker.lorem().sentence());
-            BigDecimal price = money(5, 2_000);
-            p.setPrice(price);
+            p.setDimensions(new Dimensions(
+                    BigDecimal.valueOf(1 + rnd.nextInt(200)),
+                    BigDecimal.valueOf(1 + rnd.nextInt(150)),
+                    BigDecimal.valueOf(1 + rnd.nextInt(100))));
+            p.setWeight(money(0.1, 50));
+            p.setHsn(faker.number().digits(8));
+            p.setGst(gstRates[rnd.nextInt(gstRates.length)]);
+            BigDecimal mrp = money(50, 5_000);
+            BigDecimal selling = mrp.multiply(BigDecimal.valueOf(0.70 + rnd.nextDouble() * 0.25))
+                    .setScale(2, RoundingMode.HALF_UP);
+            p.setMrp(mrp);
+            p.setSellingPrice(selling);
             p.setStatus(randomEnum(statuses));
             p.setSeller(ref(Seller.class, randomOf(sellerIds)));
             p.setCategory(ref(Category.class, randomOf(categoryIds)));
+            p.setSubCategory(ref(Category.class, randomOf(categoryIds)));
+            p.setBrand(ref(Brand.class, randomOf(brandIds)));
             em.persist(p);
             productIds.add(p.getId());
-            productPrices.put(p.getId(), price);
+            productPrices.put(p.getId(), selling);
         });
     }
 
@@ -285,9 +363,11 @@ public class DataSeeder implements ApplicationRunner {
             Inventory inv = new Inventory();
             inv.setProduct(ref(Product.class, productIds.get(i)));
             inv.setWarehouse(ref(Warehouse.class, randomOf(warehouseIds)));
-            inv.setQuantityAvailable(rnd.nextInt(1_000));
-            inv.setQuantityReserved(rnd.nextInt(100));
-            inv.setReorderLevel(10 + rnd.nextInt(50));
+            int stock = rnd.nextInt(1_000);
+            int reserved = stock == 0 ? 0 : rnd.nextInt(Math.min(stock, 100));
+            inv.setStock(stock);
+            inv.setReservedStock(reserved);
+            inv.setAvailableStock(stock - reserved);
             em.persist(inv);
         });
     }
@@ -316,12 +396,28 @@ public class DataSeeder implements ApplicationRunner {
         seedInChunks("orders", ORDERS, i -> {
             Order o = new Order();
             o.setOrderNumber(String.format("ORD-%08d", i + 1));
+            if (i < SHIPMENTS) {
+                o.setShipmentNumber(String.format("TRK-%08d", i + 1));
+            }
             o.setCustomer(ref(Customer.class, randomOf(customerIds)));
             o.setSeller(ref(Seller.class, randomOf(sellerIds)));
             o.setStatus(randomEnum(orderStatuses));
             o.setPaymentMode(randomEnum(paymentModes));
             o.setPaymentStatus(randomEnum(paymentStatuses));
-            o.setTotalAmount(money(50, 20_000));
+            BigDecimal orderValue = money(50, 20_000);
+            BigDecimal discount = orderValue
+                    .multiply(BigDecimal.valueOf(rnd.nextDouble() * 0.2))
+                    .setScale(2, RoundingMode.HALF_UP);
+            BigDecimal shipping = money(0, 200);
+            BigDecimal tax = money(0, 2_000);
+            o.setOrderValue(orderValue);
+            o.setDiscount(discount);
+            o.setCoupon(rnd.nextBoolean() ? "CPN" + rnd.nextInt(10_000) : null);
+            o.setShippingCharge(shipping);
+            o.setTax(tax);
+            o.setCommission(money(0, 1_000));
+            o.setReward(money(0, 500));
+            o.setTotalAmount(orderValue.subtract(discount).add(shipping).add(tax));
             o.setPlacedAt(Instant.now().minus(rnd.nextInt(365), ChronoUnit.DAYS));
             em.persist(o);
             orderIds.add(o.getId());
@@ -352,11 +448,20 @@ public class DataSeeder implements ApplicationRunner {
             Shipment sh = new Shipment();
             sh.setOrder(ref(Order.class, orderIds.get(i)));   // one shipment per distinct order
             sh.setWarehouse(ref(Warehouse.class, randomOf(warehouseIds)));
+            sh.setCourier(ref(CourierPartner.class, randomOf(courierIds)));
+            sh.setShipmentNumber(String.format("SHP-%08d", i + 1));
             sh.setTrackingNumber(String.format("TRK-%08d", i + 1));
             sh.setCarrier(faker.company().name());
             sh.setStatus(randomEnum(statuses));
+            sh.setDimensions(new Dimensions(
+                    BigDecimal.valueOf(1 + rnd.nextInt(100)),
+                    BigDecimal.valueOf(1 + rnd.nextInt(80)),
+                    BigDecimal.valueOf(1 + rnd.nextInt(60))));
+            sh.setWeight(money(0.1, 30));
             sh.setShippedAt(Instant.now().minus(rnd.nextInt(30), ChronoUnit.DAYS));
             sh.setDeliveredAt(null);
+            sh.setEstimatedDeliveryDate(LocalDate.now().plusDays(1 + rnd.nextInt(7)));
+            sh.setDeliveryDate(LocalDate.now().plusDays(2 + rnd.nextInt(5)));
             em.persist(sh);
         });
     }
@@ -368,6 +473,10 @@ public class DataSeeder implements ApplicationRunner {
             r.setSeller(ref(Seller.class, randomOf(sellerIds)));
             r.setType(randomEnum(types));
             r.setAmount(money(10, 5_000));
+            r.setRewardPercentage(money(1, 10));
+            r.setCampaign(faker.options().option("DIWALI", "SUMMER", "NEW_YEAR", "FLASH", "LOYALTY"));
+            r.setEffectiveFrom(LocalDate.now().minusDays(rnd.nextInt(90)));
+            r.setEffectiveTo(LocalDate.now().plusDays(rnd.nextInt(90)));
             r.setDescription(faker.lorem().sentence());
             r.setAwardedAt(Instant.now().minus(rnd.nextInt(180), ChronoUnit.DAYS));
             em.persist(r);
@@ -385,6 +494,49 @@ public class DataSeeder implements ApplicationRunner {
             p.setPeriodEnd(LocalDate.now().withDayOfMonth(1).minusDays(1));
             p.setProcessedAt(Instant.now().minus(rnd.nextInt(60), ChronoUnit.DAYS));
             em.persist(p);
+            payoutIds.add(p.getId());
+        });
+    }
+
+    private void seedInvoices() {
+        InvoiceStatus[] statuses = InvoiceStatus.values();
+        seedInChunks("invoices", INVOICES, i -> {
+            Invoice inv = new Invoice();
+            inv.setInvoiceNumber(String.format("INV-%08d", i + 1));
+            inv.setSeller(ref(Seller.class, randomOf(sellerIds)));
+            inv.setOrder(ref(Order.class, randomOf(orderIds)));
+            BigDecimal gross = money(100, 50_000);
+            BigDecimal gst = gross.multiply(BigDecimal.valueOf(0.18)).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal cgst = gst.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
+            BigDecimal tds = gross.multiply(BigDecimal.valueOf(0.01)).setScale(2, RoundingMode.HALF_UP);
+            inv.setGrossAmount(gross);
+            inv.setGst(gst);
+            inv.setCgst(cgst);
+            inv.setSgst(gst.subtract(cgst));
+            inv.setIgst(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+            inv.setTds(tds);
+            inv.setNetAmount(gross.add(gst).subtract(tds));
+            inv.setStatus(randomEnum(statuses));
+            inv.setInvoiceDate(LocalDate.now().minusDays(rnd.nextInt(365)));
+            em.persist(inv);
+        });
+    }
+
+    private void seedSettlements() {
+        SettlementStatus[] statuses = SettlementStatus.values();
+        seedInChunks("settlements", SETTLEMENTS, i -> {
+            Settlement s = new Settlement();
+            s.setSettlementNumber(String.format("STL-%08d", i + 1));
+            s.setSeller(ref(Seller.class, randomOf(sellerIds)));
+            if (!payoutIds.isEmpty()) {
+                s.setPayout(ref(Payout.class, randomOf(payoutIds)));
+            }
+            BigDecimal gross = money(1_000, 200_000);
+            s.setGrossAmount(gross);
+            s.setNetAmount(gross.multiply(BigDecimal.valueOf(0.97)).setScale(2, RoundingMode.HALF_UP));
+            s.setStatus(randomEnum(statuses));
+            s.setSettlementDate(LocalDate.now().minusDays(rnd.nextInt(180)));
+            em.persist(s);
         });
     }
 
@@ -400,7 +552,44 @@ public class DataSeeder implements ApplicationRunner {
             r.setRefundAmount(money(10, 2_000));
             r.setRequestedAt(Instant.now().minus(rnd.nextInt(90), ChronoUnit.DAYS));
             r.setResolvedAt(null);
+            r.setCreatedBy(faker.internet().username());
+            r.setUpdatedBy(faker.internet().username());
             em.persist(r);
+            returnRequestIds.add(r.getId());
+        });
+    }
+
+    private void seedRefunds() {
+        RefundStatus[] statuses = RefundStatus.values();
+        seedInChunks("refunds", returnRequestIds.size(), i -> {
+            Refund rf = new Refund();
+            rf.setReturnRequest(ref(ReturnRequest.class, returnRequestIds.get(i)));
+            rf.setOrder(ref(Order.class, randomOf(orderIds)));
+            rf.setAmount(money(10, 2_000));
+            rf.setReason(faker.lorem().sentence());
+            rf.setStatus(randomEnum(statuses));
+            rf.setCreatedBy(faker.internet().username());
+            rf.setUpdatedBy(faker.internet().username());
+            rf.setProcessedAt(Instant.now().minus(rnd.nextInt(30), ChronoUnit.DAYS));
+            em.persist(rf);
+        });
+    }
+
+    private void seedNotifications() {
+        NotificationChannel[] channels = NotificationChannel.values();
+        Priority[] priorities = Priority.values();
+        NotificationStatus[] statuses = NotificationStatus.values();
+        seedInChunks("notifications", NOTIFICATIONS, i -> {
+            Notification n = new Notification();
+            n.setSeller(ref(Seller.class, randomOf(sellerIds)));
+            n.setRecipient("user" + i + "@example.com");
+            n.setChannel(randomEnum(channels));
+            n.setPriority(randomEnum(priorities));
+            n.setStatus(randomEnum(statuses));
+            n.setMessage(faker.lorem().sentence());
+            n.setCreatedBy(faker.internet().username());
+            n.setSentAt(Instant.now().minus(rnd.nextInt(30), ChronoUnit.DAYS));
+            em.persist(n);
         });
     }
 

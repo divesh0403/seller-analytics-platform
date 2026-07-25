@@ -1,4 +1,5 @@
 package com.divesh.mcp.analytics.entity;
+import com.divesh.mcp.common.BaseEntity;
 
 import com.divesh.mcp.analytics.enums.PayoutStatus;
 import jakarta.persistence.*;
@@ -19,7 +20,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Payout extends VersionedEntity {
+public class Payout extends BaseEntity {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

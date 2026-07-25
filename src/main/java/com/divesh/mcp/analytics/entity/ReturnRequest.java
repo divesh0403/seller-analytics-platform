@@ -1,4 +1,5 @@
 package com.divesh.mcp.analytics.entity;
+import com.divesh.mcp.common.BaseEntity;
 
 import com.divesh.mcp.analytics.enums.ReturnReason;
 import com.divesh.mcp.analytics.enums.ReturnStatus;
@@ -19,7 +20,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ReturnRequest extends VersionedEntity {
+public class ReturnRequest extends BaseEntity {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -44,4 +45,10 @@ public class ReturnRequest extends VersionedEntity {
 
     @Column(name = "resolved_at")
     private Instant resolvedAt;
+
+    @Column(name = "created_by", length = 120)
+    private String createdBy;
+
+    @Column(name = "updated_by", length = 120)
+    private String updatedBy;
 }

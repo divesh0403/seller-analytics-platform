@@ -14,6 +14,8 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Optional<Order> findByOrderNumber(String orderNumber);
 
+    Optional<Order> findByShipmentNumber(String shipmentNumber);
+
     List<Order> findByCustomerId(UUID customerId);
 
     List<Order> findByStatus(OrderStatus status);

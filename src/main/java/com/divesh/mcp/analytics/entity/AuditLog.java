@@ -1,4 +1,5 @@
 package com.divesh.mcp.analytics.entity;
+import com.divesh.mcp.common.BaseEntity;
 
 import com.divesh.mcp.analytics.enums.AuditAction;
 import jakarta.persistence.*;

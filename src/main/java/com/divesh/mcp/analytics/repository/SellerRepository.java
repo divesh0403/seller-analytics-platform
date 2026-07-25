@@ -11,7 +11,13 @@ import java.util.UUID;
 
 public interface SellerRepository extends JpaRepository<Seller, UUID> {
 
+    Optional<Seller> findBySellerCode(String sellerCode);
+
     Optional<Seller> findByEmail(String email);
+
+    Optional<Seller> findByGstNumber(String gstNumber);
+
+    Optional<Seller> findByPanNumber(String panNumber);
 
     List<Seller> findByStatus(SellerStatus status);
 

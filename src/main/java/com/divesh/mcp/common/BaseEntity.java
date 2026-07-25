@@ -1,10 +1,11 @@
-package com.divesh.mcp.analytics.entity;
+package com.divesh.mcp.common;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
@@ -14,9 +15,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Common identity + auditing columns for all analytics entities.
- * UUID primary key (stored as BINARY(16) on MySQL) plus Hibernate-managed
- * creation/update timestamps.
+ * Canonical base class for all JPA entities: a generated UUID primary key
+ * (stored as BINARY(16) on MySQL), Hibernate-managed creation/update
+ * timestamps, and a {@code @Version} column for optimistic locking.
  */
 @MappedSuperclass
 @Getter
@@ -35,4 +36,8 @@ public abstract class BaseEntity {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 }

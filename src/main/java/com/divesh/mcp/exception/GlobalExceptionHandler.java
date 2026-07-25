@@ -2,6 +2,7 @@ package com.divesh.mcp.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -45,6 +46,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problemFor(HttpStatus.UNPROCESSABLE_ENTITY, "Invalid commission input", ex);
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
+        log.warn("Resource not found [{}]: {}", ex.getCode(), ex.getMessage());
+        return problemFor(HttpStatus.NOT_FOUND, "Resource not found", ex);
+    }
+
+    @ExceptionHandler(UnsafeSqlException.class)
+    public ProblemDetail handleUnsafeSql(UnsafeSqlException ex) {
+        log.warn("Rejected unsafe SQL [{}]: {}", ex.getCode(), ex.getMessage());
+        return problemFor(HttpStatus.BAD_REQUEST, "Unsafe SQL rejected", ex);
+    }
+
     /**
      * Safety net for any future {@link BusinessException} subtype that lacks a
      * dedicated handler: it still gets a coded 422 rather than a bare 500.
@@ -75,6 +88,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setProperty("errors", fieldErrors);
 
         return handleExceptionInternal(ex, problem, headers, HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation: {}",
+                ex.getMostSpecificCause().getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "The request violates a data constraint");
+        problem.setTitle("Data integrity violation");
+        problem.setProperty("code", "DATA_INTEGRITY_VIOLATION");
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
     }
 
     @ExceptionHandler(Exception.class)

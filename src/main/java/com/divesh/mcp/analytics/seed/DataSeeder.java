@@ -42,12 +42,12 @@ public class DataSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
 
     private static final int SELLERS = 500;
-    private static final int CATEGORIES = 100;      // 10 roots + 90 children
-    private static final int ROOT_CATEGORIES = 10;
-    private static final int WAREHOUSES = 10;
+    private static final int CATEGORIES = 50;       // 5 roots + 45 children
+    private static final int ROOT_CATEGORIES = 5;
+    private static final int WAREHOUSES = 100;
     private static final int COURIERS = 8;
-    private static final int BRANDS = 50;
-    private static final int CUSTOMERS = 20_000;
+    private static final int BRANDS = 200;
+    private static final int CUSTOMERS = 10_000;
     private static final int PRODUCTS = 5_000;
     private static final int ORDERS = 50_000;
     private static final int ORDER_ITEMS = 150_000;
@@ -162,6 +162,59 @@ public class DataSeeder implements ApplicationRunner {
         return values[rnd.nextInt(values.length)];
     }
 
+    // --- Indian sample data ------------------------------------------------
+    private static final String[] IN_FIRST = {
+            "Aarav", "Vivaan", "Aditya", "Arjun", "Reyansh", "Krishna", "Ishaan", "Rohan",
+            "Ananya", "Diya", "Aadhya", "Saanvi", "Aarohi", "Anika", "Priya", "Kavya",
+            "Rahul", "Amit", "Sneha", "Pooja", "Neha", "Karan", "Vikram", "Deepak"};
+    private static final String[] IN_LAST = {
+            "Sharma", "Verma", "Gupta", "Iyer", "Reddy", "Nair", "Patel", "Rao",
+            "Singh", "Kumar", "Mehta", "Chopra", "Das", "Menon", "Joshi", "Malhotra",
+            "Agarwal", "Bose", "Naidu", "Pillai"};
+    private static final String[] IN_CITY = {
+            "Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Pune",
+            "Ahmedabad", "Jaipur", "Surat", "Lucknow", "Kanpur", "Nagpur", "Indore",
+            "Bhopal", "Patna", "Vadodara", "Coimbatore", "Kochi", "Visakhapatnam"};
+    private static final String[] IN_STATE = {
+            "Maharashtra", "Delhi", "Karnataka", "Telangana", "Tamil Nadu", "West Bengal",
+            "Gujarat", "Rajasthan", "Uttar Pradesh", "Madhya Pradesh", "Bihar", "Kerala",
+            "Punjab", "Haryana", "Andhra Pradesh"};
+    private static final String[] IN_AREA = {
+            "MG Road", "Brigade Road", "Linking Road", "Anna Salai", "Jubilee Hills",
+            "Koramangala", "Indiranagar", "Bandra West", "Andheri East", "Salt Lake",
+            "Banjara Hills", "Vasant Kunj", "Civil Lines", "Gandhi Nagar", "Model Town"};
+    private static final String[] IN_BIZ_SUFFIX = {
+            "Traders", "Enterprises", "Industries", "Retail", "Exports", "Trading Co",
+            "Agencies", "Distributors"};
+
+    private String indianName() {
+        return IN_FIRST[rnd.nextInt(IN_FIRST.length)] + " " + IN_LAST[rnd.nextInt(IN_LAST.length)];
+    }
+
+    private String indianCompany() {
+        return IN_LAST[rnd.nextInt(IN_LAST.length)] + " " + IN_BIZ_SUFFIX[rnd.nextInt(IN_BIZ_SUFFIX.length)];
+    }
+
+    private String indianCity() {
+        return IN_CITY[rnd.nextInt(IN_CITY.length)];
+    }
+
+    private String indianState() {
+        return IN_STATE[rnd.nextInt(IN_STATE.length)];
+    }
+
+    private String indianStreet() {
+        return (1 + rnd.nextInt(400)) + ", " + IN_AREA[rnd.nextInt(IN_AREA.length)];
+    }
+
+    private String indianPincode() {
+        return String.format("%06d", 110000 + rnd.nextInt(789000));
+    }
+
+    private String indianMobile() {
+        return (6 + rnd.nextInt(4)) + String.format("%09d", rnd.nextInt(1_000_000_000));
+    }
+
     // -- phases -------------------------------------------------------------
     private void seedTiers() {
         BigDecimal[] minSales = {BigDecimal.ZERO, BigDecimal.valueOf(50_000),
@@ -189,8 +242,8 @@ public class DataSeeder implements ApplicationRunner {
             Warehouse w = new Warehouse();
             w.setCode(String.format("WH-%04d", i + 1));
             w.setName("Warehouse " + (i + 1));
-            w.setCity(faker.address().city());
-            w.setCountry(faker.address().country());
+            w.setCity(indianCity());
+            w.setCountry("India");
             w.setCapacity(10_000 + rnd.nextInt(90_000));
             em.persist(w);
             warehouseIds.add(w.getId());
@@ -201,7 +254,7 @@ public class DataSeeder implements ApplicationRunner {
         seedInChunks("courier partners", COURIERS, i -> {
             CourierPartner c = new CourierPartner();
             c.setCode(String.format("CUR-%03d", i + 1));
-            c.setName(faker.company().name());
+            c.setName(indianCompany());
             c.setContactPhone("9" + String.format("%09d", i));
             c.setContactEmail("courier" + i + "@example.com");
             c.setActive(true);
@@ -214,9 +267,9 @@ public class DataSeeder implements ApplicationRunner {
         seedInChunks("brands", BRANDS, i -> {
             Brand b = new Brand();
             b.setCode(String.format("BRD-%04d", i + 1));
-            b.setName(faker.company().name());
+            b.setName(indianCompany());
             b.setDescription(faker.lorem().sentence());
-            b.setCountry(faker.address().country());
+            b.setCountry("India");
             em.persist(b);
             brandIds.add(b.getId());
         });
@@ -250,8 +303,8 @@ public class DataSeeder implements ApplicationRunner {
         seedInChunks("sellers", SELLERS, i -> {
             Seller s = new Seller();
             s.setSellerCode(String.format("SLR-%06d", i + 1));
-            s.setSellerName(faker.company().name());
-            s.setLegalName(faker.company().name() + " Pvt Ltd");
+            s.setSellerName(indianCompany());
+            s.setLegalName(indianCompany() + " Pvt Ltd");
             s.setEmail("seller" + i + "@example.com");
             s.setMobile("9" + String.format("%09d", i));
             String pan = String.format("ABCDE%04dF", i % 10000);
@@ -262,9 +315,9 @@ public class DataSeeder implements ApplicationRunner {
             s.setStatus(randomEnum(statuses));
             s.setTier(ref(SellerTier.class, randomOf(tierIds)));
             s.setRating(BigDecimal.valueOf(1 + rnd.nextDouble() * 4).setScale(2, RoundingMode.HALF_UP));
-            s.setCity(faker.address().city());
-            s.setState(faker.address().state());
-            s.setCountry(faker.address().country());
+            s.setCity(indianCity());
+            s.setState(indianState());
+            s.setCountry("India");
             s.setWarehousePreference(faker.options().option("NORTH", "SOUTH", "EAST", "WEST", "CENTRAL"));
             s.setKycVerified(rnd.nextBoolean());
             s.setBankVerified(rnd.nextBoolean());
@@ -279,12 +332,12 @@ public class DataSeeder implements ApplicationRunner {
             SellerAddress a = new SellerAddress();
             a.setSeller(ref(Seller.class, sellerIds.get(i)));
             a.setType(randomEnum(types));
-            a.setLine1(faker.address().streetAddress());
-            a.setLine2(faker.address().secondaryAddress());
-            a.setCity(faker.address().city());
-            a.setState(faker.address().state());
-            a.setCountry(faker.address().country());
-            a.setPostalCode(faker.address().zipCode());
+            a.setLine1(indianStreet());
+            a.setLine2(IN_AREA[rnd.nextInt(IN_AREA.length)]);
+            a.setCity(indianCity());
+            a.setState(indianState());
+            a.setCountry("India");
+            a.setPostalCode(indianPincode());
             em.persist(a);
         });
     }
@@ -309,16 +362,16 @@ public class DataSeeder implements ApplicationRunner {
         MembershipTier[] memberships = MembershipTier.values();
         seedInChunks("customers", CUSTOMERS, i -> {
             Customer c = new Customer();
-            c.setName(faker.name().fullName());
+            c.setName(indianName());
             c.setEmail("customer" + i + "@example.com");
-            c.setPhone(faker.phoneNumber().subscriberNumber(10));
+            c.setPhone(indianMobile());
             c.setStatus(randomEnum(statuses));
             c.setMembership(memberships[rnd.nextInt(memberships.length)]);
             c.setPreferredLanguage(faker.options().option("EN", "HI", "TA", "TE", "BN"));
             c.setWalletBalance(money(0, 10_000));
-            c.setCity(faker.address().city());
-            c.setState(faker.address().state());
-            c.setCountry(faker.address().country());
+            c.setCity(indianCity());
+            c.setState(indianState());
+            c.setCountry("India");
             em.persist(c);
             customerIds.add(c.getId());
         });
@@ -451,7 +504,7 @@ public class DataSeeder implements ApplicationRunner {
             sh.setCourier(ref(CourierPartner.class, randomOf(courierIds)));
             sh.setShipmentNumber(String.format("SHP-%08d", i + 1));
             sh.setTrackingNumber(String.format("TRK-%08d", i + 1));
-            sh.setCarrier(faker.company().name());
+            sh.setCarrier(indianCompany());
             sh.setStatus(randomEnum(statuses));
             sh.setDimensions(new Dimensions(
                     BigDecimal.valueOf(1 + rnd.nextInt(100)),
@@ -552,8 +605,8 @@ public class DataSeeder implements ApplicationRunner {
             r.setRefundAmount(money(10, 2_000));
             r.setRequestedAt(Instant.now().minus(rnd.nextInt(90), ChronoUnit.DAYS));
             r.setResolvedAt(null);
-            r.setCreatedBy(faker.internet().username());
-            r.setUpdatedBy(faker.internet().username());
+            r.setCreatedBy(indianName());
+            r.setUpdatedBy(indianName());
             em.persist(r);
             returnRequestIds.add(r.getId());
         });
@@ -568,8 +621,8 @@ public class DataSeeder implements ApplicationRunner {
             rf.setAmount(money(10, 2_000));
             rf.setReason(faker.lorem().sentence());
             rf.setStatus(randomEnum(statuses));
-            rf.setCreatedBy(faker.internet().username());
-            rf.setUpdatedBy(faker.internet().username());
+            rf.setCreatedBy(indianName());
+            rf.setUpdatedBy(indianName());
             rf.setProcessedAt(Instant.now().minus(rnd.nextInt(30), ChronoUnit.DAYS));
             em.persist(rf);
         });
@@ -587,7 +640,7 @@ public class DataSeeder implements ApplicationRunner {
             n.setPriority(randomEnum(priorities));
             n.setStatus(randomEnum(statuses));
             n.setMessage(faker.lorem().sentence());
-            n.setCreatedBy(faker.internet().username());
+            n.setCreatedBy(indianName());
             n.setSentAt(Instant.now().minus(rnd.nextInt(30), ChronoUnit.DAYS));
             em.persist(n);
         });
@@ -601,7 +654,7 @@ public class DataSeeder implements ApplicationRunner {
             a.setEntityName(entities[rnd.nextInt(entities.length)]);
             a.setEntityId(randomOf(sellerIds));
             a.setAction(randomEnum(actions));
-            a.setPerformedBy(faker.internet().username());
+            a.setPerformedBy(indianName());
             a.setDetails(faker.lorem().sentence());
             em.persist(a);
         });

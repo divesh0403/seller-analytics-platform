@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -112,9 +113,11 @@ public class Seller extends BaseEntity {
     private boolean bankVerified;
 
     @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY)
+    @BatchSize(size = 50)
     private List<SellerAddress> addresses = new ArrayList<>();
 
     @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY)
+    @BatchSize(size = 50)
     private List<Product> products = new ArrayList<>();
 
     @OneToOne(mappedBy = "seller", fetch = FetchType.LAZY)

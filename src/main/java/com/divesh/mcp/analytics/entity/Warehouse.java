@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,7 @@ public class Warehouse extends BaseEntity {
     private int capacity;
 
     @OneToMany(mappedBy = "warehouse", fetch = FetchType.LAZY)
+    @BatchSize(size = 50)
     private List<Inventory> inventories = new ArrayList<>();
 
     @OneToMany(mappedBy = "warehouse", fetch = FetchType.LAZY)

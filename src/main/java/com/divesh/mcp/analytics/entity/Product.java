@@ -22,7 +22,8 @@ import java.math.BigDecimal;
         @Index(name = "ix_products_category", columnList = "category_id"),
         @Index(name = "ix_products_sub_category", columnList = "sub_category_id"),
         @Index(name = "ix_products_brand", columnList = "brand_id"),
-        @Index(name = "ix_products_status", columnList = "status")
+        @Index(name = "ix_products_status", columnList = "status"),
+        @Index(name = "ix_products_seller_status", columnList = "seller_id, status")
 })
 @Getter
 @Setter

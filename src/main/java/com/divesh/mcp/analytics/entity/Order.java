@@ -11,6 +11,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -24,7 +25,9 @@ import java.util.List;
         @Index(name = "ix_orders_seller", columnList = "seller_id"),
         @Index(name = "ix_orders_status", columnList = "status"),
         @Index(name = "ix_orders_placed_at", columnList = "placed_at"),
-        @Index(name = "ix_orders_shipment_number", columnList = "shipment_number")
+        @Index(name = "ix_orders_shipment_number", columnList = "shipment_number"),
+        @Index(name = "ix_orders_seller_status", columnList = "seller_id, status"),
+        @Index(name = "ix_orders_seller_placed", columnList = "seller_id, placed_at")
 })
 @Getter
 @Setter
@@ -104,6 +107,7 @@ public class Order extends BaseEntity {
 
     @OneToMany(mappedBy = "order", fetch = FetchType.LAZY,
             cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
     private List<OrderItem> items = new ArrayList<>();
 
     @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)

@@ -135,7 +135,12 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-    # NOTE: a proper actuator-based healthcheck is added with Part 4 (Observability).
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
     networks: [seller-net]
 
 volumes:

@@ -7,6 +7,7 @@ import com.divesh.mcp.analytics.enums.PayoutStatus;
 import com.divesh.mcp.analytics.mapper.PayoutMapper;
 import com.divesh.mcp.analytics.repository.SellerRepository;
 import com.divesh.mcp.analytics.service.PayoutService;
+import com.divesh.mcp.common.metrics.BusinessMetrics;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -30,13 +31,16 @@ public class PayoutController {
     private final PayoutService payoutService;
     private final PayoutMapper payoutMapper;
     private final SellerRepository sellerRepository;
+    private final BusinessMetrics businessMetrics;
 
     public PayoutController(PayoutService payoutService,
                             PayoutMapper payoutMapper,
-                            SellerRepository sellerRepository) {
+                            SellerRepository sellerRepository,
+                            BusinessMetrics businessMetrics) {
         this.payoutService = payoutService;
         this.payoutMapper = payoutMapper;
         this.sellerRepository = sellerRepository;
+        this.businessMetrics = businessMetrics;
     }
 
     @GetMapping("/{id}")
@@ -64,6 +68,7 @@ public class PayoutController {
     @Operation(summary = "Create a payout")
     public ResponseEntity<PayoutDto> create(@Valid @RequestBody PayoutRequest request) {
         Payout saved = payoutService.save(apply(new Payout(), request));
+        businessMetrics.payoutGenerated();
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(payoutMapper.toDto(saved));

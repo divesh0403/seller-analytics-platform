@@ -11,6 +11,9 @@ RUN mvn -q -B -DskipTests clean package
 # ---- runtime stage ----
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+# curl is used by the container healthcheck against Actuator
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 # run as a non-root user
 RUN groupadd --system app && useradd --system --gid app app
 COPY --from=build /workspace/target/*.jar /app/app.jar

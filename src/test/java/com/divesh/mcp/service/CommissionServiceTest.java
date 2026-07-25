@@ -29,6 +29,9 @@ class CommissionServiceTest {
     @Mock
     private CommissionRepository commissionRepository;
 
+    @Mock
+    private com.divesh.mcp.common.metrics.BusinessMetrics businessMetrics;
+
     @InjectMocks
     private CommissionService commissionService;
 

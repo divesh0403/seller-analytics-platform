@@ -8,6 +8,7 @@ import com.divesh.mcp.analytics.mapper.OrderMapper;
 import com.divesh.mcp.analytics.repository.CustomerRepository;
 import com.divesh.mcp.analytics.repository.SellerRepository;
 import com.divesh.mcp.analytics.service.OrderService;
+import com.divesh.mcp.common.metrics.BusinessMetrics;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,15 +33,18 @@ public class OrderController {
     private final OrderMapper orderMapper;
     private final CustomerRepository customerRepository;
     private final SellerRepository sellerRepository;
+    private final BusinessMetrics businessMetrics;
 
     public OrderController(OrderService orderService,
                            OrderMapper orderMapper,
                            CustomerRepository customerRepository,
-                           SellerRepository sellerRepository) {
+                           SellerRepository sellerRepository,
+                           BusinessMetrics businessMetrics) {
         this.orderService = orderService;
         this.orderMapper = orderMapper;
         this.customerRepository = customerRepository;
         this.sellerRepository = sellerRepository;
+        this.businessMetrics = businessMetrics;
     }
 
     @GetMapping("/{id}")
@@ -72,6 +76,7 @@ public class OrderController {
     @Operation(summary = "Create an order")
     public ResponseEntity<OrderDto> create(@Valid @RequestBody OrderRequest request) {
         Order saved = orderService.save(apply(new Order(), request));
+        businessMetrics.ordersCreated();
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(orderMapper.toDto(saved));

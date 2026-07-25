@@ -18,6 +18,7 @@ import com.divesh.mcp.analytics.repository.projection.SellerPerformanceStatView;
 import com.divesh.mcp.analytics.repository.projection.ShipmentDelayView;
 import com.divesh.mcp.analytics.repository.projection.TrendPointView;
 import com.divesh.mcp.analytics.repository.projection.WarehouseUtilizationView;
+import com.divesh.mcp.common.metrics.BusinessMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -43,19 +44,22 @@ public class AnalyticsService {
     private final CustomerRepository customerRepository;
     private final PayoutRepository payoutRepository;
     private final AnalyticsRepository analyticsRepository;
+    private final BusinessMetrics businessMetrics;
 
     public AnalyticsService(SellerRepository sellerRepository,
                             ProductRepository productRepository,
                             OrderRepository orderRepository,
                             CustomerRepository customerRepository,
                             PayoutRepository payoutRepository,
-                            AnalyticsRepository analyticsRepository) {
+                            AnalyticsRepository analyticsRepository,
+                            BusinessMetrics businessMetrics) {
         this.sellerRepository = sellerRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.customerRepository = customerRepository;
         this.payoutRepository = payoutRepository;
         this.analyticsRepository = analyticsRepository;
+        this.businessMetrics = businessMetrics;
     }
 
     // -- simple counts ------------------------------------------------------
@@ -81,6 +85,7 @@ public class AnalyticsService {
 
     public Map<String, Long> summary() {
         log.debug("Building analytics summary");
+        businessMetrics.analyticsExecuted();
         Map<String, Long> metrics = new LinkedHashMap<>();
         metrics.put("sellers", totalSellers());
         metrics.put("products", totalProducts());
@@ -120,12 +125,14 @@ public class AnalyticsService {
     }
 
     public List<ShipmentDelayDto> shipmentDelays() {
+        businessMetrics.analyticsExecuted();
         return analyticsRepository.shipmentDelays().stream()
                 .map(v -> new ShipmentDelayDto(v.getCourier(), v.getTotalShipments(), v.getDelayedShipments()))
                 .toList();
     }
 
     public List<WarehouseUtilizationDto> warehouseUtilization() {
+        businessMetrics.analyticsExecuted();
         return analyticsRepository.warehouseUtilization().stream()
                 .map(v -> new WarehouseUtilizationDto(v.getWarehouseCode(), v.getWarehouseName(),
                         v.getCapacity(), v.getUsedStock(), v.getUtilizationPct()))
@@ -133,6 +140,7 @@ public class AnalyticsService {
     }
 
     public List<LowInventoryDto> lowInventory(int threshold, int limit) {
+        businessMetrics.analyticsExecuted();
         return analyticsRepository.lowInventory(threshold, limit).stream()
                 .map(v -> new LowInventoryDto(v.getSku(), v.getProductName(),
                         v.getWarehouseCode(), v.getAvailableStock()))
@@ -184,6 +192,7 @@ public class AnalyticsService {
     }
 
     public List<SellerPerformanceStatDto> topSellerPerformance(int limit) {
+        businessMetrics.analyticsExecuted();
         return analyticsRepository.topSellerPerformance(limit).stream()
                 .map(v -> new SellerPerformanceStatDto(v.getSellerName(), v.getTotalSales(),
                         v.getTotalOrders(), v.getAverageRating(), v.getReturnRate()))
@@ -204,12 +213,14 @@ public class AnalyticsService {
 
     // -- projection -> DTO mappers -----------------------------------------
     private List<LabelValueDto> labels(List<LabelValueView> views) {
+        businessMetrics.analyticsExecuted();
         return views.stream()
                 .map(v -> new LabelValueDto(v.getLabel(), v.getAmount(), v.getMetricCount()))
                 .toList();
     }
 
     private List<TrendPointDto> trend(List<TrendPointView> views) {
+        businessMetrics.analyticsExecuted();
         return views.stream()
                 .map(v -> new TrendPointDto(v.getPeriod(), v.getAmount(), v.getMetricCount()))
                 .toList();

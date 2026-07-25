@@ -3,6 +3,7 @@ package com.divesh.mcp.service;
 import com.divesh.mcp.dto.CommissionResponse;
 import com.divesh.mcp.enums.Category;
 import com.divesh.mcp.enums.SellerTier;
+import com.divesh.mcp.common.metrics.BusinessMetrics;
 import com.divesh.mcp.exception.CommissionRuleNotFoundException;
 import com.divesh.mcp.exception.InvalidCommissionInputException;
 import com.divesh.mcp.model.CommissionRule;
@@ -19,9 +20,12 @@ public class CommissionService {
             LoggerFactory.getLogger(CommissionService.class);
 
     private final CommissionRepository commissionRepository;
+    private final BusinessMetrics businessMetrics;
 
-    public CommissionService(CommissionRepository commissionRepository) {
+    public CommissionService(CommissionRepository commissionRepository,
+                             BusinessMetrics businessMetrics) {
         this.commissionRepository = commissionRepository;
+        this.businessMetrics = businessMetrics;
     }
 
     public CommissionResponse calculateCommission(double orderValue,
@@ -50,6 +54,7 @@ public class CommissionService {
         log.info("Commission rule selected: rate={}%",
                 rule.getCommissionRate());
         log.info("Commission calculated successfully. Total Fee={}", totalFee);
+        businessMetrics.commissionCalculated();
 
         return new CommissionResponse(
                 orderValue,

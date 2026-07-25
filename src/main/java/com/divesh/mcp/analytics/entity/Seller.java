@@ -112,14 +112,20 @@ public class Seller extends BaseEntity {
     @Column(name = "bank_verified", nullable = false)
     private boolean bankVerified;
 
-    @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY)
+    // Owned children: removed together with the seller.
+    @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 50)
     private List<SellerAddress> addresses = new ArrayList<>();
 
+    // Not owned: products outlive a seller-delete attempt, so deleting a seller
+    // that still has products is correctly rejected (FK -> 409), never cascaded.
     @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY)
     @BatchSize(size = 50)
     private List<Product> products = new ArrayList<>();
 
-    @OneToOne(mappedBy = "seller", fetch = FetchType.LAZY)
+    // Owned child: removed together with the seller.
+    @OneToOne(mappedBy = "seller", fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL, orphanRemoval = true)
     private SellerPerformance performance;
 }

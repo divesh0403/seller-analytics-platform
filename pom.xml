@@ -259,6 +259,19 @@
                     </excludes>
                 </configuration>
             </plugin>
+            <!-- SpotBugs static analysis. Invoked in CI (spotbugs:spotbugs on a
+                 JDK 21 runner); the exclude filter keeps the report focused on
+                 real defects rather than Lombok/JPA idioms. -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.8.6.6</version>
+                <configuration>
+                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+                    <effort>Max</effort>
+                    <threshold>Medium</threshold>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>

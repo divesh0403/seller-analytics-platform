@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs exclusions. These filter out categories that are noise in a
+  Lombok + JPA + Spring codebase, so the report highlights genuine defects.
+-->
+<FindBugsFilter>
+
+    <!-- Lombok @Getter/@Setter on JPA entities and DTOs intentionally share
+         references (collections, dates). This is idiomatic for persistence
+         models and not a real defect here. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- Entities/DTOs are (de)serialized by Hibernate / the JDK cache serializer,
+         not via hand-rolled serialization contracts. -->
+    <Match>
+        <Bug pattern="SE_NO_SERIALVERSIONID"/>
+    </Match>
+    <Match>
+        <Bug pattern="SE_BAD_FIELD"/>
+    </Match>
+
+    <!-- Generated code should not be analysed. -->
+    <Match>
+        <Source name="~.*[\\/]generated[\\/].*"/>
+    </Match>
+
+</FindBugsFilter>

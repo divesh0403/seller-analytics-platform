@@ -5,11 +5,14 @@ import com.divesh.mcp.enums.Category;
 import com.divesh.mcp.enums.SellerTier;
 import com.divesh.mcp.exception.CommissionRuleNotFoundException;
 import com.divesh.mcp.exception.InvalidCommissionInputException;
+import com.divesh.mcp.security.JwtService;
 import com.divesh.mcp.service.CommissionService;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -17,11 +20,13 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CommissionController.class)
+@WithMockUser(roles = "ADMIN")
 class CommissionControllerTest {
 
     @Autowired
@@ -29,6 +34,15 @@ class CommissionControllerTest {
 
     @MockitoBean
     private CommissionService commissionService;
+
+    // The JwtAuthenticationFilter is a Filter bean included in the @WebMvcTest
+    // slice; mock its collaborators so the slice context builds. Auth for these
+    // tests comes from @WithMockUser, not from a token.
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UserDetailsService userDetailsService;
 
     @Test
     void validRequestReturns200WithCalculatedResponse() throws Exception {
@@ -39,6 +53,7 @@ class CommissionControllerTest {
                         6.0, 60.0, 10.8, 70.8));
 
         mockMvc.perform(post("/api/v1/commission/calculate")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"orderValue": 1000.0, "category": "ELECTRONICS", "sellerTier": "PREMIUM"}
@@ -52,6 +67,7 @@ class CommissionControllerTest {
     @Test
     void missingOrderValueReturns400ProblemDetail() throws Exception {
         mockMvc.perform(post("/api/v1/commission/calculate")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"category": "ELECTRONICS", "sellerTier": "PREMIUM"}
@@ -68,6 +84,7 @@ class CommissionControllerTest {
                 .thenThrow(new CommissionRuleNotFoundException(Category.ELECTRONICS, SellerTier.PREMIUM));
 
         mockMvc.perform(post("/api/v1/commission/calculate")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"orderValue": 1000.0, "category": "ELECTRONICS", "sellerTier": "PREMIUM"}
@@ -83,6 +100,7 @@ class CommissionControllerTest {
                 .thenThrow(new InvalidCommissionInputException("Order value must be greater than zero"));
 
         mockMvc.perform(post("/api/v1/commission/calculate")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"orderValue": 1000.0, "category": "ELECTRONICS", "sellerTier": "PREMIUM"}

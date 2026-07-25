@@ -23,5 +23,5 @@ public record ProductDto(
         UUID categoryId,
         UUID subCategoryId,
         UUID brandId
-) {
+) implements java.io.Serializable {
 }

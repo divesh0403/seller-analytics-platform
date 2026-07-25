@@ -20,6 +20,7 @@ import com.divesh.mcp.analytics.repository.projection.TrendPointView;
 import com.divesh.mcp.analytics.repository.projection.WarehouseUtilizationView;
 import com.divesh.mcp.common.metrics.BusinessMetrics;
 import org.slf4j.Logger;
+import org.springframework.cache.annotation.Cacheable;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,6 +84,7 @@ public class AnalyticsService {
         return payoutRepository.count();
     }
 
+    @Cacheable(cacheNames = "analyticsResults")
     public Map<String, Long> summary() {
         log.debug("Building analytics summary");
         businessMetrics.analyticsExecuted();
@@ -96,6 +98,7 @@ public class AnalyticsService {
     }
 
     // -- 25 analytics queries ----------------------------------------------
+    @Cacheable(cacheNames = "topSellers", key = "#limit")
     public List<LabelValueDto> topSellers(int limit) {
         return labels(analyticsRepository.topSellers(limit));
     }

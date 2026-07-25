@@ -8,6 +8,9 @@ import com.divesh.mcp.analytics.mapper.SellerMapper;
 import com.divesh.mcp.analytics.repository.SellerTierRepository;
 import com.divesh.mcp.analytics.service.SellerService;
 import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -40,6 +43,7 @@ public class SellerController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get a seller by id")
+    @Cacheable(cacheNames = "sellerProfile", key = "#id")
     public SellerDto get(@PathVariable UUID id) {
         return sellerMapper.toDto(sellerService.getById(id));
     }
@@ -70,6 +74,7 @@ public class SellerController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Replace a seller")
+    @CachePut(cacheNames = "sellerProfile", key = "#id")
     public SellerDto update(@PathVariable UUID id, @Valid @RequestBody SellerRequest request) {
         return sellerMapper.toDto(sellerService.save(apply(sellerService.getById(id), request)));
     }
@@ -77,6 +82,7 @@ public class SellerController {
     @DeleteMapping("/{id}")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a seller")
+    @CacheEvict(cacheNames = "sellerProfile", key = "#id")
     public void delete(@PathVariable UUID id) {
         sellerService.deleteById(id);
     }

@@ -13,6 +13,9 @@ import com.divesh.mcp.analytics.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -50,6 +53,7 @@ public class ProductController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get a product by id")
+    @Cacheable(cacheNames = "productDetails", key = "#id")
     public ProductDto get(@PathVariable UUID id) {
         return productMapper.toDto(productService.getById(id));
     }
@@ -88,6 +92,7 @@ public class ProductController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Replace a product")
+    @CachePut(cacheNames = "productDetails", key = "#id")
     public ProductDto update(@PathVariable UUID id, @Valid @RequestBody ProductRequest request) {
         return productMapper.toDto(productService.save(apply(productService.getById(id), request)));
     }
@@ -95,6 +100,7 @@ public class ProductController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a product")
+    @CacheEvict(cacheNames = "productDetails", key = "#id")
     public void delete(@PathVariable UUID id) {
         productService.deleteById(id);
     }

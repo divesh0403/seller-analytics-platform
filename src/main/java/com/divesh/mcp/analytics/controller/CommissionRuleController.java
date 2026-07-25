@@ -10,6 +10,9 @@ import com.divesh.mcp.analytics.service.CommissionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -44,6 +47,7 @@ public class CommissionRuleController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get a commission rule by id")
+    @Cacheable(cacheNames = "commissionRules", key = "#id")
     public CommissionRuleDto get(@PathVariable UUID id) {
         return commissionRuleMapper.toDto(commissionService.getById(id));
     }
@@ -78,6 +82,7 @@ public class CommissionRuleController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Replace a commission rule")
+    @CachePut(cacheNames = "commissionRules", key = "#id")
     public CommissionRuleDto update(@PathVariable UUID id,
                                     @Valid @RequestBody CommissionRuleRequest request) {
         return commissionRuleMapper.toDto(commissionService.save(apply(commissionService.getById(id), request)));
@@ -86,6 +91,7 @@ public class CommissionRuleController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a commission rule")
+    @CacheEvict(cacheNames = "commissionRules", key = "#id")
     public void delete(@PathVariable UUID id) {
         commissionService.deleteById(id);
     }

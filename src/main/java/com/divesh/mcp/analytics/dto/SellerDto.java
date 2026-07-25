@@ -27,5 +27,5 @@ public record SellerDto(
         String warehousePreference,
         boolean kycVerified,
         boolean bankVerified
-) {
+) implements java.io.Serializable {
 }

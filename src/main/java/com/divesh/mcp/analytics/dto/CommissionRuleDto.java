@@ -12,5 +12,5 @@ public record CommissionRuleDto(
         LocalDate effectiveFrom,
         LocalDate effectiveTo,
         boolean active
-) {
+) implements java.io.Serializable {
 }

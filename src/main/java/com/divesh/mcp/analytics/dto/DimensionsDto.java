@@ -6,5 +6,5 @@ public record DimensionsDto(
         BigDecimal length,
         BigDecimal width,
         BigDecimal height
-) {
+) implements java.io.Serializable {
 }

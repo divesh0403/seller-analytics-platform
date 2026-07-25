@@ -64,7 +64,10 @@ public class SecurityConfig {
                                 "/mcp/**",
                                 "/actuator/health/**",
                                 "/actuator/info",
-                                "/actuator/prometheus").permitAll()
+                                "/actuator/prometheus",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/v1/analytics/**", "/api/v1/reports/**")
                         .hasAnyRole("ANALYST", "ADMIN")
                         .requestMatchers("/api/v1/payouts/**", "/api/v1/commission-rules/**", "/api/v1/commission/**")
